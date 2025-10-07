@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jammin Vibez Radio</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00ffcc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      height: 100vh;
+      background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a0a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: white;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .background-glow {
+      position: absolute;
+      width: 60vw;
+      height: 60vw;
+      max-width: 500px;
+      max-height: 500px;
+      background: radial-gradient(circle, rgba(0, 255, 204, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: pulse 3s ease-in-out infinite;
+      z-index: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.4; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    .logo-container {
+      position: absolute;
+      top: 12vh;
+      text-align: center;
+      width: 100%;
+      padding: 0 5vw;
+      z-index: 10;
+    }
+
+    .logo-container img {
+      max-width: 85vw;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 0 25px rgba(0, 255, 204, 0.6));
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    .controls-container {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6vh;
+      padding: 0 8vw;
+      margin-top: 5vh;
+    }
+
+    #playButton {
+      background: rgba(0, 0, 0, 0.85);
+      border: 4px solid #00ffcc;
+      color: #00ffcc;
+      padding: 4vh 12vw;
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      font-weight: 700;
+      border-radius: 60px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 0 30px rgba(0, 255, 204, 0.4), inset 0 0 25px rgba(0, 255, 204, 0.15);
+      position: relative;
+      overflow: hidden;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #playButton::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(0, 255, 204, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    #playButton:active::before {
+      width: 400px;
+      height: 400px;
+    }
+
+    #playButton:active {
+      background: #00ffcc;
+      color: #0a0a0a;
+      transform: scale(0.95);
+      box-shadow: 0 0 50px rgba(0, 255, 204, 0.9), inset 0 0 30px rgba(0, 255, 204, 0.4);
+    }
+
+    #playButton span {
+      position: relative;
+      z-index: 1;
+      letter-spacing: 1px;
+    }
+
+    .status-text {
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      color: #00ffcc;
+      opacity: 0.9;
+      text-align: center;
+      min-height: 32px;
+      padding: 0 5vw;
+      line-height: 1.4;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Optimisations pour écrans hautes résolutions */
+    @media (min-width: 1080px) and (min-height: 2400px) {
+      .logo-container { top: 15vh; }
+      .logo-container img { max-width: 70vw; }
+      #playButton { padding: 5vh 15vw; font-size: 2rem; min-height: 85px; border: 5px solid #00ffcc; }
+      .status-text { font-size: 1.5rem; min-height: 40px; }
+      .controls-container { gap: 8vh; }
+    }
+
+    /* Optimisations pour petits écrans */
+    @media (max-width: 400px) {
+      .logo-container { top: 10vh; }
+      #playButton { padding: 3vh 10vw; min-height: 60px; }
+      .controls-container { gap: 4vh; }
+    }
+
+    /* Mode paysage */
+    @media (orientation: landscape) {
+      .logo-container { top: 5vh; }
+      .logo-container img { max-width: 40vw; }
+      .controls-container { margin-top: 2vh; gap: 3vh; }
+      #playButton { padding: 2.5vh 8vw; min-height: 55px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="background-glow"></div>
+  <div class="logo-container">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' style='stop-color:%2300ff00;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%23ffff00;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23ff0000;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Ctext x='200' y='60' font-family='Arial Black, sans-serif' font-size='48' font-weight='bold' fill='url(%23grad1)' text-anchor='middle'%3EJammin Vibez%3C/text%3E%3Ctext x='200' y='110' font-family='Arial, sans-serif' font-size='36' font-weight='bold' fill='%2300ff00' text-anchor='middle'%3ERadio Network%3C/text%3E%3Cpath d='M 80,70 Q 60,60 50,80 Q 60,100 80,90' fill='%2300ff00'/%3E%3Cpath d='M 320,70 Q 340,60 350,80 Q 340,100 320,90' fill='%23ff0000'/%3E%3Cpath d='M 180,120 Q 200,130 220,120' stroke='%2300ff00' stroke-width='3' fill='none'/%3E%3C/svg%3E" alt="Jammin Vibez Radio Network">
+  </div>
+  
+  <div class="controls-container">
+    <button id="playButton"><span>▶ Lecture</span></button>
+    <div class="status-text" id="status"></div>
+  </div>
+
+  <canvas id="visualizer"></canvas>
+
+  <audio id="audio" crossorigin="anonymous">
+    <source src="https://online.jamminvibezradio.com/listen/reggae/live.flac" type="audio/flac">
+  </audio>
+
+  <script>
+    const audio = document.getElementById('audio');
+    const playButton = document.getElementById('playButton');
+    const statusText = document.getElementById('status');
+    const canvas = document.getElementById('visualizer');
+    const ctx = canvas.getContext('2d');
+    let audioCtx, analyser, source, dataArray;
+    let particles = [];
+
+    class Particle {
+      constructor(x, y, hue) {
+        this.x = x; this.y = y; this.hue = hue;
+        this.size = Math.random() * 3 + 1.5;
+        this.speedX = Math.random() * 2 - 1;
+        this.speedY = Math.random() * 2 - 1;
+        this.life = 1;
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY;
+        this.life -= 0.01; this.size *= 0.98;
+      }
+      draw() {
+        ctx.fillStyle = `hsla(${this.hue}, 100%, 50%, ${this.life})`;
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    playButton.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        source = audioCtx.createMediaElementSource(audio);
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        analyser.fftSize = 512;
+        const bufferLength = analyser.frequencyBinCount;
+        dataArray = new Uint8Array(bufferLength);
+        draw();
+      }
+      
+      if (audio.paused) {
+        audio.play().then(() => {
+          playButton.innerHTML = "<span>⏸ Pause</span>";
+          statusText.textContent = "🔊 En cours de lecture...";
+        }).catch(err => {
+          statusText.textContent = "❌ Erreur de lecture";
+          console.error(err);
+        });
+      } else {
+        audio.pause();
+        playButton.innerHTML = "<span>▶ Lecture</span>";
+        statusText.textContent = "⏸ En pause";
+      }
+    });
+
+    function draw() {
+      requestAnimationFrame(draw);
+      analyser.getByteFrequencyData(dataArray);
+
+      ctx.fillStyle = 'rgba(10, 10, 10, 0.12)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const bars = dataArray.length;
+      const radius = Math.min(canvas.width, canvas.height) / 5;
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+
+      for (let ring = 0; ring < 3; ring++) {
+        ctx.beginPath();
+        for (let i = 0; i < bars; i++) {
+          const value = dataArray[i];
+          const angle = (i / bars) * Math.PI * 2;
+          const waveRadius = radius + (value / 3) + (ring * 35);
+          const x = centerX + Math.cos(angle) * waveRadius;
+          const y = centerY + Math.sin(angle) * waveRadius;
+          if (i === 0) { ctx.moveTo(x, y); } else { ctx.lineTo(x, y); }
+        }
+        ctx.closePath();
+        const hue = (ring * 60 + Date.now() / 50) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 50%, ${0.5 - ring * 0.12})`;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < bars; i += 2) {
+        const value = dataArray[i];
+        const angle = (i / bars) * Math.PI * 2;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+        const barLength = value / 1.5;
+        const endX = centerX + Math.cos(angle) * (radius + barLength);
+        const endY = centerY + Math.sin(angle) * (radius + barLength);
+        const hue = (i * 360 / bars + Date.now() / 30) % 360;
+        const gradient = ctx.createLinearGradient(x, y, endX, endY);
+        gradient.addColorStop(0, `hsla(${hue}, 100%, 50%, 0.25)`);
+        gradient.addColorStop(1, `hsla(${hue}, 100%, 50%, 0.95)`);
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(endX, endY); ctx.stroke();
+        if (value > 180 && Math.random() > 0.7) {
+          particles.push(new Particle(endX, endY, hue));
+        }
+      }
+
+      const avgFrequency = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+      const pulseRadius = 25 + (avgFrequency / 8);
+      const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, pulseRadius);
+      gradient.addColorStop(0, 'rgba(0, 255, 204, 0.9)');
+      gradient.addColorStop(1, 'rgba(0, 255, 204, 0)');
+      ctx.fillStyle = gradient;
+      ctx.beginPath(); ctx.arc(centerX, centerY, pulseRadius, 0, Math.PI * 2); ctx.fill();
+
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => { p.update(); p.draw(); });
+    }
+
+    audio.addEventListener('error', (e) => {
+      statusText.textContent = "❌ Erreur de chargement du flux";
+      console.error('Erreur audio:', e);
+    });
+    audio.addEventListener('loadstart', () => { statusText.textContent = "⏳ Connexion au flux..."; });
+    audio.addEventListener('canplay', () => { if (!audio.paused) { statusText.textContent = "🔊 En cours de lecture..."; } });
+
+    // Script d'enregistrement du Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/service-worker.js')
+          .then(registration => {
+            console.log('ServiceWorker enregistré avec succès:', registration.scope);
+          })
+          .catch(error => {
+            console.log('Échec de l\'enregistrement du ServiceWorker:', error);
+          });
+      });
+    }
+  </script>
+</body>
+</html>
